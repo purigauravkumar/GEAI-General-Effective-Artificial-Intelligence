@@ -21,10 +21,19 @@ def safe_workspace_path(name: str) -> Path:
 
 
 def safe_project_path(project_name: str) -> Path:
-    project_root = safe_workspace_path(Path("Projects") / project_name)
-    if project_root == WORKSPACE.resolve() or project_root.name in {".", ".."}:
+    """Resolve one project directory while rejecting absolute and traversal names."""
+    if not isinstance(project_name, str) or not project_name.strip():
+        raise ValueError("project name must not be empty")
+
+    project_path = Path(project_name)
+    if (
+        project_path.is_absolute()
+        or len(project_path.parts) != 1
+        or project_path.name in {".", ".."}
+    ):
         raise ValueError("invalid project name")
-    return project_root
+
+    return safe_workspace_path(f"Projects/{project_name}")
 
 
 def create_folder(folder_name):
