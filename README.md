@@ -20,6 +20,7 @@
 - Crawler SSRF protections, redirect validation, DNS/IP checks, and response-size limits
 - Same-origin link discovery to limit crawler expansion
 - Security tests for authentication and crawler URL validation
+- Persistent SQLite-backed task queue with explicit task lifecycle states
 
 ## Architecture
 
@@ -195,6 +196,39 @@ repair registry
 rebuild index
 rebuild concepts
 ```
+
+## Task queue foundation
+
+GEAI includes a persistent task queue foundation backed by SQLite. Task records are stored under `GEAI_HOME/tasks/tasks.sqlite3`, outside the source repository.
+
+The queue currently supports:
+
+- Creating tasks with a required title and optional description.
+- Listing tasks, optionally filtered by status.
+- Retrieving an individual task by ID.
+- Atomically claiming the oldest queued task.
+- Completing a running task with an optional JSON result.
+- Marking a running task as failed with an error message.
+- Cancelling a task while it is still queued.
+- Tracking task status, timestamps, and claim attempts.
+
+Supported lifecycle states are `queued`, `running`, `succeeded`, `failed`, and `cancelled`.
+
+### Task API
+
+The task endpoints are part of the FastAPI application and use the same API-key middleware described above:
+
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| POST | `/tasks` | Create a task |
+| GET | `/tasks` | List tasks; optional `status` and `limit` filters |
+| GET | `/tasks/{task_id}` | Retrieve one task |
+| POST | `/tasks/claim-next` | Claim the oldest queued task |
+| POST | `/tasks/{task_id}/complete` | Complete a running task |
+| POST | `/tasks/{task_id}/fail` | Mark a running task as failed |
+| POST | `/tasks/{task_id}/cancel` | Cancel a queued task |
+
+This is a queue and lifecycle-management foundation, not an autonomous worker. GEAI does not currently execute arbitrary shell commands or model-generated code through this task engine. A permission-gated worker and explicit execution policy would be separate future work.
 
 ## Crawler security
 
