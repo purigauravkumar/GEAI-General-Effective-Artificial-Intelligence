@@ -57,8 +57,8 @@ Runtime data is intentionally stored outside the repository under `GEAI_HOME`.
 ## Installation
 
 ```bash
-git clone https://github.com/purigauravkumar/GEAI.git
-cd GEAI
+git clone https://github.com/purigauravkumar/GEAI-General-Effective-Artificial-Intelligence.git
+cd GEAI-General-Effective-Artificial-Intelligence
 python -m venv .venv
 ```
 
