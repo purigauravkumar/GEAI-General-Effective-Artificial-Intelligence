@@ -414,12 +414,14 @@ Status:
 
 Features:
 
-* Background jobs
-* Scheduled actions
+* Persistent SQLite-backed task records
+* Task lifecycle states: queued, running, succeeded, failed, and cancelled
+* API operations to create, list, retrieve, claim, complete, fail, and cancel tasks
+* Background worker execution and scheduled actions (not yet implemented)
 
 Status:
 
-* Planned
+* In progress — the persistent queue foundation is implemented; worker execution and scheduling remain planned.
 
 ---
 
